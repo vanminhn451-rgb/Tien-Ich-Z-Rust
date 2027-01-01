@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiện Ích Z</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>⚙️ Tiện Ích Z <span>Rust</span></h1>
+  <button id="themeBtn" class="icon-btn">🌙</button>
+</header>
+<main>
+  <section class="card">
+    <h2>🕒 Đồng hồ, Bấm giờ, Hẹn giờ, Báo thức</h2>
+    <div id="clock" class="big-clock">--:--:--</div>
+    <div id="dateNow" class="sub"></div>
+
+    <div class="sub-block">
+      <h3>⏱ Bấm giờ</h3>
+      <div id="swDisplay" class="mono">00:00.00</div>
+      <div class="row">
+        <button onclick="swToggle()" id="swBtn">Bắt đầu</button>
+        <button onclick="swLap()">Vòng</button>
+        <button onclick="swReset()">Đặt lại</button>
+      </div>
+      <div id="swLaps" class="laps"></div>
+    </div>
+
+    <div class="sub-block">
+      <h3>⏳ Hẹn giờ</h3>
+      <div class="row">
+        <input id="timerMin" type="number" min="0" value="5" style="width:70px"> phút
+        <input id="timerSec" type="number" min="0" max="59" value="0" style="width:70px"> giây
+        <button onclick="timerStart()">Chạy</button>
+        <button onclick="timerStop()">Dừng</button>
+      </div>
+      <div id="timerDisplay" class="mono">00:00</div>
+    </div>
+
+    <div class="sub-block">
+      <h3>⏰ Báo thức</h3>
+      <div class="row">
+        <input id="alarmTime" type="time">
+        <input id="alarmLabel" type="text" placeholder="Ghi chú" style="flex:1;min-width:90px">
+        <button onclick="addAlarm()">Thêm</button>
+      </div>
+      <ul id="alarmList" class="list"></ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📅 Lịch Vạn Niên (Âm / Dương)</h2>
+    <div class="row">
+      <input id="solDay" type="number" value="1" min="1" max="31" style="width:60px">
+      <input id="solMonth" type="number" value="1" min="1" max="12" style="width:60px">
+      <input id="solYear" type="number" value="2027" style="width:85px">
+      <button onclick="doSolarToLunar()">Dương → Âm</button>
+    </div>
+    <div id="lunarResult" class="result-box">Chọn ngày dương lịch và bấm đổi</div>
+
+    <hr>
+    <div class="row">
+      <input id="lunDay" type="number" value="1" min="1" max="30" style="width:60px">
+      <input id="lunMonth" type="number" value="1" min="1" max="12" style="width:60px">
+      <input id="lunYear" type="number" value="2026" style="width:85px">
+      <label><input id="lunLeap" type="checkbox"> Nhuận</label>
+      <button onclick="doLunarToSolar()">Âm → Dương</button>
+    </div>
+    <div id="solarResult" class="result-box"></div>
+  </section>
+
+  <section class="card">
+    <h2>🎂 Sự kiện & Đếm ngày</h2>
+    <div class="row">
+      <input id="evName" type="text" placeholder="Tên sự kiện" style="flex:1;min-width:120px">
+      <select id="evType">
+        <option value="birthday">Sinh nhật</option>
+        <option value="death">Ngày giỗ</option>
+        <option value="anniversary">Kỉ niệm</option>
+        <option value="appointment">Ngày hẹn</option>
+      </select>
+      <input id="evDate" type="date">
+      <button onclick="addEvent()">+ Thêm</button>
+    </div>
+    <div id="eventList" class="event-list"></div>
+  </section>
+
+  <section class="card">
+    <h2>📱 Thông tin thiết bị</h2>
+    <button onclick="loadDeviceInfo()">Lấy thông tin</button>
+    <pre id="deviceInfo" class="result-box">Bấm nút để xem...</pre>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
