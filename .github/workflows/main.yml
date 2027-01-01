@@ -11,12 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Giải nén zip (tự sửa dấu \ thành /)
+      - name: Giải nén zip và chuẩn hoá cấu trúc
         run: |
           if [ ! -f "src-tauri/Cargo.toml" ]; then
             ZIP=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
             if [ -n "$ZIP" ]; then
-              echo "Tìm thấy $ZIP, đang giải nén..."
+              echo "Đang giải nén $ZIP..."
               python3 - "$ZIP" << 'EOF'
           import sys, zipfile, os
           zip_path = sys.argv[1]
@@ -34,12 +34,22 @@ jobs:
           EOF
             fi
           fi
+
+          # Dọn dẹp các file cấu hình bị đặt nhầm ở thư mục gốc
+          rm -f Cargo.toml tauri.conf.json build.rs
+
+          # Kiểm tra cấu trúc
+          echo "=== Cấu trúc thư mục ==="
+          ls -la
+          echo "=== Tìm Cargo.toml ==="
+          find . -name "Cargo.toml"
+          echo "=== Tìm tauri.conf.json ==="
+          find . -name "tauri.conf.json"
+
           if [ ! -f "src-tauri/Cargo.toml" ]; then
             echo "LỖI: Không tìm thấy src-tauri/Cargo.toml"
-            ls -la
             exit 1
           fi
-          ls -la
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
