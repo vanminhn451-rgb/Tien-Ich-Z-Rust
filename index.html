@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tiện Ích Z</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-accent="red" data-font="md">
+
+<!-- MÀN HÌNH KHÓA PIN -->
+<div id="pinScreen" class="pin-screen hidden">
+  <div class="pin-box">
+    <div class="pin-logo">⚙️</div>
+    <h2>Tiện Ích Z</h2>
+    <p class="muted">Nhập mã PIN 4 số</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <button class="btn-primary full" onclick="unlockApp()">Mở khoá</button>
+    <div id="pinErr" class="err-text"></div>
+  </div>
+</div>
+
+<!-- THANH TRÊN -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon">⚙️</span>
+    <span class="brand-name">Tiện Ích Z</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="quickThemeBtn" title="Đổi giao diện">🌙</button>
+  </div>
+</header>
+
+<!-- NỘI DUNG CHÍNH -->
+<main id="appMain">
+
+  <!-- TAB 1: HÔM NAY -->
+  <section id="tab-home" class="tab active">
+    <div class="card hero-card">
+      <div id="homeClock" class="hero-clock">00:00:00</div>
+      <div id="homeSolar" class="hero-date">--</div>
+      <div id="homeLunar" class="hero-lunar">Đang tính âm lịch...</div>
+      <div id="homeHoliday" class="pill holiday-pill hidden"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card stat-card">
+        <div class="stat-label">Can Chi hôm nay</div>
+        <div id="homeCanChi" class="stat-val">--</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Sự kiện gần nhất</div>
+        <div id="homeNextEvent" class="stat-val">Chưa có</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Thao tác nhanh</div>
+      <div class="quick-grid">
+        <button class="quick-btn" onclick="quickStartTimer(5)">⏳ Hẹn 5 phút</button>
+        <button class="quick-btn" onclick="quickStartTimer(25)">🍅 Pomodoro 25'</button>
+        <button class="quick-btn" onclick="switchTab('tools')">🧰 Mở tiện ích</button>
+        <button class="quick-btn" onclick="switchTab('events')">🎂 Thêm sự kiện</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LỊCH VẠN NIÊN -->
+  <section id="tab-calendar" class="tab">
+    <div class="card">
+      <div class="cal-header">
+        <button class="icon-btn" onclick="changeMonth(-1)">‹</button>
+        <div id="calTitle" class="cal-title">Tháng --/----</div>
+        <button class="icon-btn" onclick="changeMonth(1)">›</button>
+        <button class="btn-sm" onclick="goToday()">Hôm nay</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+      </div>
+      <div id="calGrid" class="cal-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Chi tiết ngày chọn</div>
+      <div id="calDetail" class="detail-box">Bấm vào một ngày để xem chi tiết</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Đổi ngày Dương ↔ Âm</div>
+      <div class="row">
+        <span class="label">Dương:</span>
+        <input id="convSDay" type="number" min="1" max="31" value="1" class="w-60">
+        <input id="convSMonth" type="number" min="1" max="12" value="1" class="w-60">
+        <input id="convSYear" type="number" value="2027" class="w-80">
+        <button class="btn-sm" onclick="convertSolarToLunar()">→ Âm</button>
+      </div>
+      <div id="convSolarOut" class="detail-box small">Chưa chọn</div>
+
+      <div class="row" style="margin-top:10px">
+        <span class="label">Âm:</span>
+        <input id="convLDay" type="number" min="1" max="30" value="1" class="w-60">
+        <input id="convLMonth" type="number" min="1" max="12" value="1" class="w-60">
+        <input id="convLYear" type="number" value="2026" class="w-80">
+        <label class="chk"><input id="convLLeap" type="checkbox"> Nhuận</label>
+        <button class="btn-sm" onclick="convertLunarToSolar()">→ Dương</button>
+      </div>
+      <div id="convLunarOut" class="detail-box small">Chưa chọn</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SỰ KIỆN -->
+  <section id="tab-events" class="tab">
+    <div class="card">
+      <div class="card-title">Thêm sự kiện</div>
+      <div class="form-grid">
+        <input id="evName" type="text" placeholder="Tên sự kiện (vd: Sinh nhật mẹ)">
+        <div class="row">
+          <select id="evType" class="flex-1">
+            <option value="birthday">🎂 Sinh nhật</option>
+            <option value="death">🕯 Ngày giỗ</option>
+            <option value="anniversary">💖 Kỉ niệm</option>
+            <option value="appointment">📌 Ngày hẹn</option>
+          </select>
+          <select id="evCalendar" class="flex-1">
+            <option value="solar">Dương lịch</option>
+            <option value="lunar">Âm lịch</option>
+          </select>
+        </div>
+        <div id="evSolarBox" class="row">
+          <input id="evDate" type="date" class="flex-1">
+        </div>
+        <div id="evLunarBox" class="row hidden">
+          <input id="evLDay" type="number" min="1" max="30" value="1" placeholder="Ngày" class="w-70">
+          <input id="evLMonth" type="number" min="1" max="12" value="1" placeholder="Tháng" class="w-70">
+          <input id="evLYear" type="number" value="2000" placeholder="Năm sinh/gốc" class="w-90">
+          <label class="chk"><input id="evLLeap" type="checkbox"> Nhuận</label>
+        </div>
+        <input id="evNote" type="text" placeholder="Ghi chú (tuỳ chọn)">
+        <button class="btn-primary" onclick="addEvent()">+ Lưu sự kiện</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row space-between">
+        <div class="card-title" style="margin:0">Danh sách sự kiện</div>
+        <div class="row">
+          <button class="btn-sm" onclick="exportData()">Xuất JSON</button>
+          <button class="btn-sm" onclick="importDataPrompt()">Nhập JSON</button>
+        </div>
+      </div>
+      <div id="eventList" class="event-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TIỆN ÍCH -->
+  <section id="tab-tools" class="tab">
+    <!-- Stopwatch -->
+    <div class="card">
+      <div class="card-title">⏱ Bấm giờ (Stopwatch)</div>
+      <div id="swDisplay" class="mono-lg">00:00.00</div>
+      <div class="row center">
+        <button class="btn-primary" id="swBtn" onclick="swToggle()">Bắt đầu</button>
+        <button class="btn-secondary" onclick="swLap()">Vòng</button>
+        <button class="btn-secondary" onclick="swReset()">Đặt lại</button>
+      </div>
+      <ul id="swLaps" class="mini-list"></ul>
+    </div>
+
+    <!-- Timer -->
+    <div class="card">
+      <div class="card-title">⏳ Hẹn giờ (Timer)</div>
+      <div class="row">
+        <input id="timerMin" type="number" min="0" value="5" class="w-70"> phút
+        <input id="timerSec" type="number" min="0" max="59" value="0" class="w-70"> giây
+        <button class="btn-primary" onclick="timerStart()">Chạy</button>
+        <button class="btn-secondary" onclick="timerStop()">Dừng</button>
+      </div>
+      <div class="row">
+        <button class="chip" onclick="setTimer(1,0)">1 phút</button>
+        <button class="chip" onclick="setTimer(3,0)">3 phút</button>
+        <button class="chip" onclick="setTimer(5,0)">5 phút</button>
+        <button class="chip" onclick="setTimer(15,0)">15 phút</button>
+        <button class="chip" onclick="setTimer(25,0)">25 phút</button>
+      </div>
+      <div id="timerDisplay" class="mono-lg">00:00</div>
+    </div>
+
+    <!-- Alarm -->
+    <div class="card">
+      <div class="card-title">⏰ Báo thức</div>
+      <div class="row">
+        <input id="alarmTime" type="time" class="flex-1">
+        <input id="alarmLabel" type="text" placeholder="Ghi chú" class="flex-1">
+      </div>
+      <div class="row" id="alarmDays">
+        <label class="chk"><input type="checkbox" value="1"> T2</label>
+        <label class="chk"><input type="checkbox" value="2"> T3</label>
+        <label class="chk"><input type="checkbox" value="3"> T4</label>
+        <label class="chk"><input type="checkbox" value="4"> T5</label>
+        <label class="chk"><input type="checkbox" value="5"> T6</label>
+        <label class="chk"><input type="checkbox" value="6"> T7</label>
+        <label class="chk"><input type="checkbox" value="0"> CN</label>
+      </div>
+      <button class="btn-primary" onclick="addAlarm()">+ Thêm báo thức</button>
+      <ul id="alarmList" class="mini-list"></ul>
+    </div>
+
+    <!-- Notes -->
+    <div class="card">
+      <div class="card-title">📝 Ghi chú nhanh</div>
+      <div class="row">
+        <input id="noteInput" type="text" placeholder="Nhập ghi chú..." class="flex-1">
+        <button class="btn-primary" onclick="addNote()">Lưu</button>
+      </div>
+      <div id="noteList" class="note-list"></div>
+    </div>
+
+    <!-- Text tools -->
+    <div class="card">
+      <div class="card-title">🔤 Công cụ văn bản</div>
+      <textarea id="txtBox" rows="3" placeholder="Dán văn bản vào đây..."></textarea>
+      <div class="row">
+        <button class="chip" onclick="txtOp('upper')">IN HOA</button>
+        <button class="chip" onclick="txtOp('lower')">thường</button>
+        <button class="chip" onclick="txtOp('reverse')">Đảo ngược</button>
+        <button class="chip" onclick="txtOp('count')">Đếm từ/ký tự</button>
+        <button class="chip" onclick="txtOp('b64enc')">Base64 Mã</button>
+        <button class="chip" onclick="txtOp('b64dec')">Base64 Giải</button>
+        <button class="chip" onclick="txtOp('urlenc')">URL Mã</button>
+        <button class="chip" onclick="txtOp('urldec')">URL Giải</button>
+      </div>
+      <div id="txtOut" class="detail-box small">Kết quả hiện ở đây</div>
+    </div>
+
+    <!-- Password generator -->
+    <div class="card">
+      <div class="card-title">🔐 Tạo mật khẩu mạnh</div>
+      <div class="row">
+        <input id="pwLen" type="number" min="6" max="64" value="16" class="w-70"> ký tự
+        <button class="btn-primary" onclick="genPassword()">Tạo</button>
+        <button class="btn-secondary" onclick="copyPassword()">Copy</button>
+      </div>
+      <div id="pwOut" class="mono-md">--</div>
+    </div>
+  </section>
+
+  <!-- TAB 5: HỆ THỐNG -->
+  <section id="tab-settings" class="tab">
+    <div class="card">
+      <div class="card-title">🎨 Giao diện</div>
+      <div class="setting-row">
+        <span>Chế độ</span>
+        <div class="seg" id="segTheme">
+          <button data-v="dark" onclick="setThemeMode('dark')">Tối</button>
+          <button data-v="light" onclick="setThemeMode('light')">Sáng</button>
+          <button data-v="auto" onclick="setThemeMode('auto')">Auto</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>Màu chủ đạo</span>
+        <div class="color-dots" id="accentDots">
+          <button data-accent="red" class="dot dot-red" onclick="setAccent('red')"></button>
+          <button data-accent="blue" class="dot dot-blue" onclick="setAccent('blue')"></button>
+          <button data-accent="green" class="dot dot-green" onclick="setAccent('green')"></button>
+          <button data-accent="purple" class="dot dot-purple" onclick="setAccent('purple')"></button>
+          <button data-accent="orange" class="dot dot-orange" onclick="setAccent('orange')"></button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>Cỡ chữ</span>
+        <div class="seg" id="segFont">
+          <button data-v="sm" onclick="setFont('sm')">Nhỏ</button>
+          <button data-v="md" onclick="setFont('md')">Vừa</button>
+          <button data-v="lg" onclick="setFont('lg')">Lớn</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔒 Bảo mật (PIN)</div>
+      <div class="setting-row">
+        <span>Khoá ứng dụng bằng PIN 4 số</span>
+        <button class="btn-sm" id="pinToggleBtn" onclick="togglePin()">Bật</button>
+      </div>
+      <div id="pinSetBox" class="row hidden">
+        <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Nhập PIN 4 số mới" class="flex-1">
+        <button class="btn-primary" onclick="saveNewPin()">Lưu PIN</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📱 Thông tin thiết bị</div>
+      <button class="btn-primary" onclick="loadDeviceInfo()">Lấy thông tin</button>
+      <pre id="deviceInfo" class="detail-box small">Bấm nút để xem...</pre>
+    </div>
+  </section>
+</main>
+
+<!-- THANH ĐIỀU HƯỚNG DƯỚI -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+    <span class="nav-ico">🏠</span><span>Hôm nay</span>
+  </button>
+  <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+    <span class="nav-ico">📅</span><span>Lịch</span>
+  </button>
+  <button class="nav-btn" data-tab="events" onclick="switchTab('events')">
+    <span class="nav-ico">🎂</span><span>Sự kiện</span>
+  </button>
+  <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')">
+    <span class="nav-ico">🧰</span><span>Tiện ích</span>
+  </button>
+  <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+    <span class="nav-ico">⚙️</span><span>Hệ thống</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
