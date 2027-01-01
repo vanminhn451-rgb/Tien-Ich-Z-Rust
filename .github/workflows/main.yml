@@ -1,0 +1,79 @@
+name: Build Rust Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Tự động giải nén nếu repo chứa file zip
+        run: |
+          if [ ! -d "src-tauri" ]; then
+            ZIP=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+            if [ -n "$ZIP" ]; then
+              echo "Tìm thấy $ZIP, đang giải nén..."
+              mkdir -p ./extracted
+              unzip -q -o "$ZIP" -d ./extracted
+              if [ -d "./extracted/src-tauri" ]; then
+                cp -r ./extracted/* .
+              else
+                FOUND=$(find ./extracted -name "src-tauri" -type d | head -n 1)
+                if [ -n "$FOUND" ]; then
+                  DIR=$(dirname "$FOUND")
+                  cp -r "$DIR"/* .
+                fi
+              fi
+            fi
+          fi
+          ls -la
+          test -d "src-tauri"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages & NDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> $GITHUB_ENV
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Init Tauri Android
+        run: npx tauri android init --ci
+
+      - name: Build Debug APK
+        run: npx tauri android build --apk --debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tien-ich-z-rust-apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
